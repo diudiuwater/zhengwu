@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>流程引导 · 企业知识中枢</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'SimHei','Noto Sans SC',sans-serif;
+      background:#0a0015; overflow:hidden;
+      width:100vw; height:100vh; color:#fff;
+    }
+    canvas#cosmos5 {
+      position:fixed; top:0; left:0; width:100%; height:100%; z-index:0;
+    }
+    .nebula {
+      position:fixed; top:0; left:0; width:100%; height:100%;
+      z-index:1; pointer-events:none;
+      background:
+        radial-gradient(ellipse 60% 45% at 25% 35%, rgba(37,99,235,0.2) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 75% 65%, rgba(120,40,200,0.25) 0%, transparent 70%);
+    }
+    .back-btn {
+      position:fixed; top:24px; left:24px; z-index:200;
+      background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2);
+      color:#fff; padding:10px 20px; border-radius:30px; cursor:pointer;
+      font-family:'SimHei',sans-serif; font-size:14px; letter-spacing:1px;
+      transition:all 0.3s; backdrop-filter:blur(10px);
+    }
+    .back-btn:hover { background:rgba(255,255,255,0.15); border-color:rgba(180,100,255,0.5); }
+
+    .main {
+      position:relative; z-index:10;
+      width:100vw; height:100vh;
+      overflow-y:auto; overflow-x:hidden;
+      padding:80px 40px 40px;
+    }
+
+    .page-header {
+      text-align:center; margin-bottom:50px;
+      animation:fadeInDown 0.8s ease both;
+    }
+    .page-header h1 { font-size:32px; font-weight:900; letter-spacing:5px; color:#fff; text-shadow:0 0 25px rgba(37,99,235,0.7); }
+    .page-header p { color:rgba(180,150,230,0.6); font-size:13px; letter-spacing:3px; margin-top:8px; }
+
+    @keyframes fadeInDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeInUp   { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ===== 流程卡片网格 ===== */
+    .flow-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));
+      gap:24px;
+      max-width:1200px;
+      margin:0 auto;
+    }
+
+    .flow-card {
+      background:linear-gradient(135deg, rgba(15,5,35,0.9), rgba(25,10,55,0.9));
+      border:1px solid rgba(180,100,255,0.2);
+      border-radius:20px; padding:28px 24px;
+      transition:all 0.3s;
+      cursor:pointer;
+      animation:fadeInUp 0.6s ease both;
+      backdrop-filter:blur(10px);
+      position:relative; overflow:hidden;
+    }
+
+    .flow-card:nth-child(1){animation-delay:0.1s}
+    .flow-card:nth-child(2){animation-delay:0.2s}
+    .flow-card:nth-child(3){animation-delay:0.3s}
+    .flow-card:nth-child(4){animation-delay:0.4s}
+    .flow-card:nth-child(5){animation-delay:0.5s}
+    .flow-card:nth-child(6){animation-delay:0.6s}
+
+    .flow-card::before {
+      content:''; position:absolute;
+      top:-50%; left:-50%; width:200%; height:200%;
+      background:radial-gradient(circle, rgba(180,100,255,0.05) 0%, transparent 60%);
+      transform:scale(0); transition:transform 0.5s;
+    }
+    .flow-card:hover::before { transform:scale(1); }
+    .flow-card:hover {
+      border-color:rgba(180,100,255,0.5);
+      transform:translateY(-4px);
+      box-shadow:0 12px 40px rgba(80,20,180,0.4);
+    }
+
+    .card-icon { font-size:36px; margin-bottom:14px; }
+    .card-title {
+      font-size:18px; font-weight:700; letter-spacing:2px;
+      color:#e9d5ff; margin-bottom:10px;
+    }
+    .card-desc { font-size:13px; color:rgba(180,150,220,0.7); line-height:1.8; letter-spacing:0.5px; }
+
+    /* ===== 流程步骤展示 ===== */
+    .steps {
+      display:flex; flex-direction:column;
+      gap:8px; margin-top:16px;
+    }
+    .step {
+      display:flex; align-items:center; gap:10px;
+    }
+    .step-num {
+      width:22px; height:22px;
+      background:linear-gradient(135deg, #7c3aed, #2563eb);
+      border-radius:50%; font-size:11px;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; color:#fff; font-weight:700;
+    }
+    .step-text { font-size:12px; color:rgba(180,150,220,0.6); letter-spacing:0.5px; }
+
+    .step-arrow {
+      font-size:10px; color:rgba(180,100,255,0.4);
+      margin-left:26px;
+    }
+
+    /* ===== 详情弹窗 ===== */
+    .detail-overlay {
+      position:fixed; top:0; left:0; width:100vw; height:100vh;
+      background:rgba(0,0,0,0.75); z-index:300;
+      display:none; align-items:center; justify-content:center;
+      backdrop-filter:blur(8px);
+    }
+    .detail-overlay.open { display:flex; }
+
+    .detail-modal {
+      width:640px; max-width:92vw;
+      background:linear-gradient(135deg, #1a0a35, #0d0020);
+      border:1px solid rgba(180,100,255,0.3);
+      border-radius:24px; padding:36px;
+      box-shadow:0 20px 60px rgba(80,20,180,0.5);
+      animation:modalIn 0.3s ease;
+      max-height:80vh; overflow-y:auto;
+    }
+    @keyframes modalIn { from{opacity:0;transform:scale(0.92) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+
+    .dm-header { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
+    .dm-icon { font-size:40px; }
+    .dm-title { font-size:22px; font-weight:700; color:#e9d5ff; letter-spacing:2px; }
+    .dm-close {
+      margin-left:auto; background:transparent;
+      border:1px solid rgba(255,255,255,0.15);
+      color:rgba(255,255,255,0.5); width:32px; height:32px;
+      border-radius:50%; cursor:pointer; font-size:16px; transition:all 0.2s;
+    }
+    .dm-close:hover { background:rgba(255,255,255,0.1); color:#fff; }
+
+    .dm-steps { display:flex; flex-direction:column; gap:16px; }
+    .dm-step {
+      display:flex; gap:16px; align-items:flex-start;
+      padding:16px; background:rgba(255,255,255,0.04);
+      border:1px solid rgba(180,100,255,0.15);
+      border-radius:12px; transition:all 0.2s;
+    }
+    .dm-step:hover { background:rgba(120,60,200,0.1); border-color:rgba(180,100,255,0.3); }
+    .dm-step-num {
+      width:32px; height:32px; flex-shrink:0;
+      background:linear-gradient(135deg, #7c3aed, #2563eb);
+      border-radius:50%; display:flex; align-items:center;
+      justify-content:center; font-size:14px; font-weight:700;
+    }
+    .dm-step-content {}
+    .dm-step-title { font-size:15px; font-weight:700; color:#d8b4fe; margin-bottom:4px; }
+    .dm-step-desc { font-size:13px; color:rgba(180,150,220,0.65); line-height:1.7; }
+    .dm-step-tag {
+      display:inline-block; margin-top:6px;
+      padding:2px 10px; border-radius:12px; font-size:11px;
+      background:rgba(120,60,200,0.3); color:rgba(200,170,255,0.8);
+      border:1px solid rgba(180,100,255,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="cosmos5"></canvas>
+<div class="nebula"></div>
+<button class="back-btn" onclick="location.href='index.html'">← 返回主页</button>
+
+<div class="main">
+  <div class="page-header">
+    <h1>🔀 流程引导</h1>
+    <p>企业标准操作流程导航 · 点击查看详细步骤</p>
+  </div>
+
+  <div class="flow-grid" id="flowGrid"></div>
+</div>
+
+<!-- 详情弹窗 -->
+<div class="detail-overlay" id="detailOverlay" onclick="closeDetail(event)">
+  <div class="detail-modal" id="detailModal">
+    <div class="dm-header">
+      <div class="dm-icon" id="detailIcon"></div>
+      <div class="dm-title" id="detailTitle"></div>
+      <button class="dm-close" onclick="closeDetailDirect()">✕</button>
+    </div>
+    <div class="dm-steps" id="detailSteps"></div>
+  </div>
+</div>
+
+<script>
+// 星空
+const canvas = document.getElementById('cosmos5');
+const ctx = canvas.getContext('2d');
+let W, H, stars = [];
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  stars = Array.from({length:Math.floor(W*H/3500)}, () => ({
+    x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.5+0.2,
+    alpha:Math.random()*0.7+0.2, t:Math.random()*Math.PI*2, ts:Math.random()*0.03+0.01
+  }));
+}
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  const bg = ctx.createRadialGradient(W*0.5,H*0.4,0,W*0.5,H*0.5,Math.max(W,H));
+  bg.addColorStop(0,'#0f0525'); bg.addColorStop(1,'#050010');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  stars.forEach(s => {
+    s.t+=s.ts; ctx.globalAlpha=s.alpha*(0.5+0.5*Math.sin(s.t));
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+  });
+  ctx.globalAlpha=1; requestAnimationFrame(draw);
+}
+resize(); draw(); window.addEventListener('resize',resize);
+
+// 流程数据
+const flows = [
+  {
+    icon:'💰', title:'费用报销流程',
+    steps:['填写报销单', '部门主管审批', '财务核查', '总经理签批', '财务出纳付款'],
+    detail:[
+      {title:'填写报销单', desc:'员工登录费用管理系统，如实填写报销项目、金额、事由，并附上原始发票和凭证（发票需加盖公章，超过500元需打印清单）。', tag:'自助操作'},
+      {title:'部门主管审批', desc:'提交后由直属主管在系统内审批，核实费用真实性和合规性。主管需在2个工作日内完成审批，超时自动转财务催办。', tag:'1-2工作日'},
+      {title:'财务核查', desc:'财务部门核查票据真实性、合规性，核对金额和科目。如有异常退回申请人修改。', tag:'1-2工作日'},
+      {title:'总经理签批', desc:'5000元以上费用需总经理签批，5000元以下由财务主管直接审批。', tag:'按金额分级'},
+      {title:'财务出纳付款', desc:'审批完成后，出纳在每周五统一进行银行转账，次工作日到账。急用款项可申请即时付款，需注明原因。', tag:'每周五打款'},
+    ]
+  },
+  {
+    icon:'👤', title:'人事任命流程',
+    steps:['岗位申请/空缺确认', 'HR部门发布招募', '面试评估', '录用审批', '入职手续办理'],
+    detail:[
+      {title:'岗位申请/空缺确认', desc:'用人部门提交岗位需求表，说明岗位职责、任职要求和用人原因，经部门总监审核后提交HR。', tag:'发起申请'},
+      {title:'HR部门发布招募', desc:'HR根据岗位需求制定招募方案，在内部优先推荐，无合适人员再对外发布招聘信息。', tag:'内部优先'},
+      {title:'面试评估', desc:'HR初筛简历后安排一面（HR面）、二面（用人部门面），必要时安排三面（高管面）。每次面试结束后2个工作日内给出反馈。', tag:'2-3轮面试'},
+      {title:'录用审批', desc:'用人部门填写《录用审批表》，注明薪资建议、入职日期，经部门总监→HR负责人→分管副总依次审批。', tag:'逐级审批'},
+      {title:'入职手续办理', desc:'候选人收到录用通知后，按要求提供身份证、学历证明、离职证明等材料。HR在入职当天完成系统账号开通、工牌制作、办公设备配发。', tag:'入职当天'},
+    ]
+  },
+  {
+    icon:'🔏', title:'公章使用流程',
+    steps:['提交用章申请', '部门负责人审批', '行政审核', '专人监督用章', '登记归档'],
+    detail:[
+      {title:'提交用章申请', desc:'用章人员填写《用章申请单》，注明用章事由、文件名称、用章数量、对方单位，需提供原件核查。', tag:'纸质申请'},
+      {title:'部门负责人审批', desc:'申请人的直属部门负责人审核用章必要性和文件内容，签字确认后提交行政部。', tag:'当日完成'},
+      {title:'行政审核', desc:'行政部专员复核文件内容与申请信息是否一致，排查风险，不符要求的退回修改。', tag:'行政把关'},
+      {title:'专人监督用章', desc:'公章由行政部专人保管，用章时须在指定地点、专人监督下完成，不得将公章带出公司。紧急情况需总经理特批。', tag:'全程监管'},
+      {title:'登记归档', desc:'用章完毕后在《公章使用台账》中登记，注明日期、文件名称、份数、用章人、监管人，台账每季度报送总经办备存。', tag:'台账留存'},
+    ]
+  },
+  {
+    icon:'📋', title:'合同签署流程',
+    steps:['起草合同', '法务审核', '业务部门确认', '授权签署', '档案存档'],
+    detail:[
+      {title:'起草合同', desc:'业务部门根据洽谈结果起草合同，可使用公司标准模板，非标准条款需特别标注。', tag:'使用标准模板'},
+      {title:'法务审核', desc:'法务部对合同条款进行法律合规性审查，重点关注违约责任、知识产权、保密条款。法务需在3个工作日内反馈意见。', tag:'3工作日内'},
+      {title:'业务部门确认', desc:'法务反馈修改意见后，业务部门与对方协商，确认最终版本，业务负责人签字确认。', tag:'双方确认'},
+      {title:'授权签署', desc:'50万以下合同由分管副总签署，50-200万由总经理签署，200万以上须经董事会授权。使用公章或合同章，严禁私刻印章。', tag:'分级授权'},
+      {title:'档案存档', desc:'合同签署完毕后，正本由行政部统一管理，业务部门留存副本。电子版同步上传至合同管理系统，便于检索。', tag:'双套存档'},
+    ]
+  },
+  {
+    icon:'🏥', title:'员工请假流程',
+    steps:['提交请假申请', '主管审批', 'HR备案', '考勤系统更新', '销假确认'],
+    detail:[
+      {title:'提交请假申请', desc:'员工在OA系统提交请假单，填写假别（年假/病假/事假等）、起止日期、交接事项。病假超过3天需提供医院证明。', tag:'系统申请'},
+      {title:'主管审批', desc:'直属主管在OA系统内审批，考虑工作安排确认是否批准。年假需提前3天申请，病假可事后补交。', tag:'主管审批'},
+      {title:'HR备案', desc:'HR核实假别是否符合规定，检查剩余假期余额，进行系统备案，超期请假需上报处理。', tag:'HR核实'},
+      {title:'考勤系统更新', desc:'HR或系统自动更新考勤记录，确保薪资计算准确。如涉及调休，同步更新调休余额。', tag:'自动更新'},
+      {title:'销假确认', desc:'员工销假当日在OA系统完成销假操作，如因特殊情况延长假期，需重新走审批流程，不得私自延长。', tag:'返岗操作'},
+    ]
+  },
+  {
+    icon:'🖥️', title:'IT设备申请流程',
+    steps:['填写申请表', '部门主管审批', 'IT部门评估', '采购/调配', '验收领取'],
+    detail:[
+      {title:'填写申请表', desc:'员工填写《IT设备申请单》，注明设备类型、配置需求、使用用途，新员工入职申请须由HR发起。', tag:'需求申请'},
+      {title:'部门主管审批', desc:'主管审核申请必要性，确认预算来源，超出标准配置需说明原因，由主管签字后提交IT部门。', tag:'预算确认'},
+      {title:'IT部门评估', desc:'IT评估现有库存是否有可调配设备，库存不足时出具采购需求，提交采购部处理。', tag:'库存优先'},
+      {title:'采购/调配', desc:'采购部在收到需求后5个工作日内完成采购（紧急可加急），采购完成后由IT部门统一接收、初始化配置。', tag:'5工作日'},
+      {title:'验收领取', desc:'员工与IT人员共同验收设备完好性，签署《设备领用单》，登记资产编号，员工妥善保管，离职时归还。', tag:'签字领取'},
+    ]
+  },
+];
+
+// 渲染卡片
+const grid = document.getElementById('flowGrid');
+flows.forEach((f, i) => {
+  const stepsHtml = f.steps.map((s, j) => `
+    ${j > 0 ? '<div class="step-arrow">↓</div>' : ''}
+    <div class="step">
+      <div class="step-num">${j+1}</div>
+      <div class="step-text">${s}</div>
+    </div>
+  `).join('');
+
+  grid.innerHTML += `
+    <div class="flow-card" onclick="openDetail(${i})">
+      <div class="card-icon">${f.icon}</div>
+      <div class="card-title">${f.title}</div>
+      <div class="steps">${stepsHtml}</div>
+    </div>`;
+});
+
+function openDetail(idx) {
+  const f = flows[idx];
+  document.getElementById('detailIcon').textContent = f.icon;
+  document.getElementById('detailTitle').textContent = f.title;
+  document.getElementById('detailSteps').innerHTML = f.detail.map((s, i) => `
+    <div class="dm-step">
+      <div class="dm-step-num">${i+1}</div>
+      <div class="dm-step-content">
+        <div class="dm-step-title">${s.title}</div>
+        <div class="dm-step-desc">${s.desc}</div>
+        <span class="dm-step-tag">${s.tag}</span>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function closeDetail(e) {
+  if (e.target.id === 'detailOverlay') closeDetailDirect();
+}
+function closeDetailDirect() {
+  const overlay = document.getElementById('detailOverlay');
+  overlay.style.opacity = '0';
+  overlay.style.transition = 'opacity 0.3s';
+  setTimeout(() => { overlay.classList.remove('open'); overlay.style.opacity = ''; overlay.style.transition = ''; }, 300);
+}
+</script>
+
+</body>
+</html>

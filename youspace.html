@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>友空间 · 企业知识中枢</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'SimHei','Noto Sans SC',sans-serif;
+      background:#0a0015; overflow:hidden;
+      width:100vw; height:100vh; color:#fff;
+    }
+    canvas#cosmos4 {
+      position:fixed; top:0; left:0; width:100%; height:100%; z-index:0;
+    }
+    .nebula {
+      position:fixed; top:0; left:0; width:100%; height:100%;
+      z-index:1; pointer-events:none;
+      background:
+        radial-gradient(ellipse 55% 40% at 30% 40%, rgba(100,30,180,0.3) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 35% at 75% 65%, rgba(60,20,120,0.25) 0%, transparent 70%);
+    }
+    .back-btn {
+      position:fixed; top:24px; left:24px; z-index:200;
+      background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2);
+      color:#fff; padding:10px 20px; border-radius:30px; cursor:pointer;
+      font-family:'SimHei',sans-serif; font-size:14px; letter-spacing:1px;
+      transition:all 0.3s; backdrop-filter:blur(10px);
+    }
+    .back-btn:hover { background:rgba(255,255,255,0.15); border-color:rgba(180,100,255,0.5); }
+
+    .main-content {
+      position:relative; z-index:10;
+      width:100vw; height:100vh;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:40px;
+    }
+
+    .page-title {
+      font-size:32px; font-weight:900;
+      letter-spacing:6px; color:#fff;
+      text-shadow:0 0 30px rgba(180,100,255,0.8);
+      animation:fadeInDown 0.8s ease both;
+    }
+
+    .page-desc {
+      color:rgba(200,170,255,0.6);
+      font-size:14px; letter-spacing:3px;
+      animation:fadeInDown 0.8s ease 0.15s both;
+      margin-top:-20px;
+    }
+
+    /* ===== 开关按钮 ===== */
+    .switch-wrapper {
+      animation:fadeInUp 0.8s ease 0.3s both;
+      display:flex; flex-direction:column;
+      align-items:center; gap:20px;
+    }
+
+    .switch-label {
+      font-size:15px; color:rgba(200,170,255,0.6);
+      letter-spacing:2px;
+    }
+
+    .toggle-container {
+      position:relative;
+      width:120px; height:60px;
+      cursor:pointer;
+    }
+
+    .toggle-track {
+      width:120px; height:60px;
+      background:rgba(255,255,255,0.08);
+      border:2px solid rgba(180,100,255,0.4);
+      border-radius:30px;
+      transition:all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position:relative; overflow:hidden;
+    }
+
+    .toggle-track.on {
+      background:linear-gradient(135deg, rgba(120,60,200,0.5), rgba(37,99,235,0.5));
+      border-color:rgba(180,100,255,0.8);
+      box-shadow:0 0 30px rgba(120,60,200,0.5), inset 0 0 20px rgba(180,100,255,0.1);
+    }
+
+    .toggle-track::before {
+      content:'';
+      position:absolute; top:0; left:-100%;
+      width:200%; height:100%;
+      background:linear-gradient(90deg, transparent, rgba(180,100,255,0.15), transparent);
+      transition:left 0.5s;
+    }
+    .toggle-track.on::before { left:0; }
+
+    .toggle-thumb {
+      position:absolute;
+      top:6px; left:6px;
+      width:44px; height:44px;
+      background:linear-gradient(135deg, #fff, #e9d5ff);
+      border-radius:50%;
+      transition:all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow:0 2px 12px rgba(0,0,0,0.3);
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px;
+    }
+
+    .toggle-container.on .toggle-thumb {
+      left:calc(100% - 50px);
+      background:linear-gradient(135deg, #c084fc, #7c3aed);
+      box-shadow:0 4px 20px rgba(120,60,200,0.6);
+    }
+
+    .toggle-text {
+      font-size:13px; color:rgba(200,170,255,0.5);
+      letter-spacing:1px; transition:color 0.3s;
+    }
+    .toggle-text.active { color:rgba(220,180,255,0.8); }
+
+    /* ===== 跳转按钮 ===== */
+    .jump-btn {
+      padding:16px 48px;
+      background:linear-gradient(135deg, #1a4fd8, #2563eb);
+      border:1px solid rgba(100,160,255,0.4);
+      border-radius:50px; color:#fff;
+      font-family:'SimHei',sans-serif;
+      font-size:18px; font-weight:700;
+      letter-spacing:3px; cursor:pointer;
+      transition:all 0.3s;
+      box-shadow:0 4px 20px rgba(37,99,235,0.4);
+      opacity:0; pointer-events:none;
+      transform:translateY(10px);
+      animation:none;
+    }
+    .jump-btn.show {
+      opacity:1; pointer-events:auto;
+      transform:translateY(0);
+      transition:all 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+    .jump-btn:hover {
+      transform:translateY(-4px);
+      box-shadow:0 12px 40px rgba(37,99,235,0.6);
+    }
+
+    /* ===== 装饰环 ===== */
+    .orbit-ring {
+      position:fixed; pointer-events:none; z-index:2;
+      border-radius:50%;
+      border-style:solid;
+      border-color:rgba(180,100,255,0.08);
+      animation:orbitSpin linear infinite;
+    }
+    @keyframes orbitSpin { from{transform:translate(-50%,-50%) rotate(0)} to{transform:translate(-50%,-50%) rotate(360deg)} }
+
+    .yonyou-logo {
+      font-size:13px; color:rgba(200,170,255,0.4);
+      letter-spacing:2px;
+      animation:fadeIn 1s ease 0.5s both;
+    }
+
+    @keyframes fadeInDown {
+      from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes fadeInUp {
+      from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes fadeIn {
+      from{opacity:0} to{opacity:1}
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="cosmos4"></canvas>
+<div class="nebula"></div>
+<button class="back-btn" onclick="location.href='index.html'">← 返回主页</button>
+
+<!-- 装饰轨道环 -->
+<div class="orbit-ring" style="width:500px;height:500px;border-width:1px;top:50%;left:50%;animation-duration:30s;"></div>
+<div class="orbit-ring" style="width:700px;height:700px;border-width:1px;top:50%;left:50%;animation-duration:45s;animation-direction:reverse;"></div>
+<div class="orbit-ring" style="width:900px;height:900px;border-width:1px;top:50%;left:50%;animation-duration:60s;"></div>
+
+<div class="main-content">
+  <div class="page-title">🌐 友空间</div>
+  <div class="page-desc">用友云企业协同平台</div>
+
+  <div class="switch-wrapper">
+    <div class="switch-label">开启连接</div>
+
+    <div class="toggle-container" id="toggle" onclick="toggleSwitch()">
+      <div class="toggle-track" id="toggleTrack">
+        <div class="toggle-thumb" id="toggleThumb">🔗</div>
+      </div>
+    </div>
+
+    <div class="toggle-text" id="toggleText">点击开关跳转至用友云</div>
+  </div>
+
+  <button class="jump-btn" id="jumpBtn" onclick="goToYonyou()">
+    🚀 前往用友云
+  </button>
+
+  <div class="yonyou-logo">yonyoucloud.com</div>
+</div>
+
+<script>
+// 星空背景
+const canvas = document.getElementById('cosmos4');
+const ctx = canvas.getContext('2d');
+let W, H, stars = [];
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  stars = Array.from({length: Math.floor(W*H/3500)}, () => ({
+    x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.5+0.2,
+    alpha:Math.random()*0.7+0.2, t:Math.random()*Math.PI*2, ts:Math.random()*0.03+0.01
+  }));
+}
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  const bg = ctx.createRadialGradient(W*0.5,H*0.4,0,W*0.5,H*0.5,Math.max(W,H));
+  bg.addColorStop(0,'#150525'); bg.addColorStop(1,'#050010');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  stars.forEach(s => {
+    s.t+=s.ts; ctx.globalAlpha=s.alpha*(0.5+0.5*Math.sin(s.t));
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle='#fff'; ctx.fill();
+  });
+  ctx.globalAlpha=1; requestAnimationFrame(draw);
+}
+resize(); draw(); window.addEventListener('resize',resize);
+
+// 开关逻辑
+let isOn = false;
+
+function toggleSwitch() {
+  isOn = !isOn;
+  const toggle = document.getElementById('toggle');
+  const track = document.getElementById('toggleTrack');
+  const thumb = document.getElementById('toggleThumb');
+  const text = document.getElementById('toggleText');
+  const jumpBtn = document.getElementById('jumpBtn');
+
+  if (isOn) {
+    toggle.classList.add('on');
+    track.classList.add('on');
+    thumb.textContent = '✓';
+    text.textContent = '连接已开启';
+    text.classList.add('active');
+    jumpBtn.classList.add('show');
+    // 自动跳转
+    setTimeout(() => goToYonyou(), 800);
+  } else {
+    toggle.classList.remove('on');
+    track.classList.remove('on');
+    thumb.textContent = '🔗';
+    text.textContent = '点击开关跳转至用友云';
+    text.classList.remove('active');
+    jumpBtn.classList.remove('show');
+  }
+}
+
+function goToYonyou() {
+  window.open('https://www.yonyoucloud.com/', '_blank');
+}
+</script>
+
+</body>
+</html>

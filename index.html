@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>政务企管通</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans SC', 'SimHei', sans-serif;
+      background: #0a0015;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* ===== 真实宇宙背景图 ===== */
+    .cosmos-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Crab_Nebula.jpg/1280px-Crab_Nebula.jpg');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      filter: brightness(0.35) saturate(1.4) hue-rotate(240deg);
+      animation: cosmosShift 60s ease-in-out infinite alternate;
+    }
+
+    @keyframes cosmosShift {
+      0%   { background-position: 50% 50%; transform: scale(1); }
+      50%  { background-position: 55% 45%; transform: scale(1.04); }
+      100% { background-position: 45% 55%; transform: scale(1.02); }
+    }
+
+    /* ===== 宇宙粒子层（叠加在图片上） ===== */
+    canvas#cosmos {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+      mix-blend-mode: screen;
+    }
+
+    /* ===== 星云渐变层 ===== */
+    .nebula {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 30%, rgba(120, 40, 200, 0.25) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 35% at 80% 70%, rgba(60, 20, 140, 0.2) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 50% at 50% 10%, rgba(180, 80, 255, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ===== 主内容 ===== */
+    .main-container {
+      position: relative;
+      z-index: 20;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== Logo & 标题 ===== */
+    .logo-area {
+      text-align: center;
+      margin-bottom: 60px;
+      animation: fadeInDown 1.2s ease-out both;
+    }
+
+    .logo-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      position: relative;
+    }
+
+    .logo-icon svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 20px rgba(180, 100, 255, 0.8));
+    }
+
+    .logo-ring {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100px;
+      height: 100px;
+      border: 2px solid rgba(180, 100, 255, 0.4);
+      border-radius: 50%;
+      animation: ringPulse 2.5s ease-in-out infinite;
+    }
+
+    .logo-ring:nth-child(2) {
+      width: 120px;
+      height: 120px;
+      border-color: rgba(120, 60, 200, 0.25);
+      animation-delay: 0.5s;
+    }
+
+    .main-title {
+      font-size: 42px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 6px;
+      text-shadow:
+        0 0 30px rgba(180, 100, 255, 0.9),
+        0 0 60px rgba(120, 60, 200, 0.5);
+      margin-bottom: 12px;
+    }
+
+    .sub-title {
+      font-size: 15px;
+      color: rgba(200, 170, 255, 0.8);
+      letter-spacing: 4px;
+      font-weight: 400;
+    }
+
+    /* ===== 按钮网格 ===== */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      width: 520px;
+    }
+
+    .nav-btn {
+      position: relative;
+      padding: 28px 20px;
+      background: linear-gradient(135deg, #1a4fd8 0%, #2563eb 40%, #1d40c0 100%);
+      border: 1px solid rgba(100, 160, 255, 0.4);
+      border-radius: 16px;
+      color: #fff;
+      font-family: 'SimHei', 'Noto Sans SC', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      overflow: hidden;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow:
+        0 4px 20px rgba(37, 99, 235, 0.4),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+      animation: fadeInUp 0.8s ease-out both;
+    }
+
+    .nav-btn:nth-child(1) { animation-delay: 0.3s; }
+    .nav-btn:nth-child(2) { animation-delay: 0.45s; }
+    .nav-btn:nth-child(3) { animation-delay: 0.6s; }
+    .nav-btn:nth-child(4) { animation-delay: 0.75s; }
+
+    .nav-btn::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%);
+      transform: scale(0);
+      transition: transform 0.5s ease;
+    }
+
+    .nav-btn:hover::before {
+      transform: scale(1);
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow:
+        0 12px 40px rgba(37, 99, 235, 0.6),
+        0 0 30px rgba(100, 160, 255, 0.3),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+      border-color: rgba(150, 200, 255, 0.6);
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 40%, #1d4ed8 100%);
+    }
+
+    .nav-btn:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    .btn-icon {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .btn-label {
+      font-size: 16px;
+      letter-spacing: 3px;
+    }
+
+    /* ===== 底部装饰 ===== */
+    .footer-line {
+      position: absolute;
+      bottom: 30px;
+      color: rgba(160, 130, 200, 0.5);
+      font-size: 12px;
+      letter-spacing: 2px;
+      animation: fadeIn 2s ease-out 1.5s both;
+    }
+
+    /* ===== 动画 ===== */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+      50%       { opacity: 0.2; transform: translate(-50%, -50%) scale(1.15); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    .logo-icon {
+      animation: float 4s ease-in-out infinite;
+    }
+
+    /* ===== 扫描线装饰 ===== */
+    .scan-line {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(180,100,255,0.6), transparent);
+      animation: scanDown 8s linear infinite;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    @keyframes scanDown {
+      from { top: -2px; }
+      to   { top: 100vh; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cosmos-bg"></div>
+<canvas id="cosmos"></canvas>
+<div class="nebula"></div>
+<div class="scan-line"></div>
+
+<div class="main-container">
+  <div class="logo-area">
+    <div class="logo-icon">
+      <div class="logo-ring"></div>
+      <div class="logo-ring"></div>
+      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- 星球主体 -->
+        <circle cx="40" cy="40" r="22" fill="url(#planetGrad)" />
+        <!-- 星球环 -->
+        <ellipse cx="40" cy="40" rx="34" ry="9" fill="none" stroke="rgba(200,160,255,0.7)" stroke-width="2.5"/>
+        <!-- 星球高光 -->
+        <ellipse cx="33" cy="32" rx="8" ry="5" fill="rgba(255,255,255,0.15)" transform="rotate(-20 33 32)"/>
+        <defs>
+          <radialGradient id="planetGrad" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#c084fc"/>
+            <stop offset="50%" stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#3b0764"/>
+          </radialGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="main-title">政务企管通</div>
+    <div class="sub-title">GOVERNMENT ENTERPRISE MANAGEMENT PLATFORM</div>
+  </div>
+
+  <div class="btn-grid">
+    <button class="nav-btn" onclick="location.href='zhidu.html'">
+      <span class="btn-icon">📋</span>
+      <span class="btn-label">制度查询</span>
+    </button>
+    <button class="nav-btn" onclick="location.href='knowledge.html'">
+      <span class="btn-icon">📚</span>
+      <span class="btn-label">知识库</span>
+    </button>
+    <button class="nav-btn" onclick="location.href='youspace.html'">
+      <span class="btn-icon">🌐</span>
+      <span class="btn-label">友空间</span>
+    </button>
+    <button class="nav-btn" onclick="location.href='flow.html'">
+      <span class="btn-icon">🔀</span>
+      <span class="btn-label">流程引导</span>
+    </button>
+  </div>
+
+  <div class="footer-line">© 政务企管通 · 智能管理系统</div>
+</div>
+
+<script>
+// ===== 宇宙粒子系统 =====
+const canvas = document.getElementById('cosmos');
+const ctx = canvas.getContext('2d');
+
+let W, H, stars = [], nebulas = [], shootingStars = [];
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+// 星星
+function initStars() {
+  stars = [];
+  const count = Math.floor(W * H / 3000);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.8 + 0.2,
+      alpha: Math.random() * 0.8 + 0.2,
+      speed: Math.random() * 0.3 + 0.05,
+      twinkle: Math.random() * Math.PI * 2,
+      twinkleSpeed: Math.random() * 0.04 + 0.01,
+      color: Math.random() < 0.15
+        ? `hsl(${260 + Math.random()*60}, 80%, 85%)`
+        : '#ffffff'
+    });
+  }
+}
+
+// 射线星
+function spawnShootingStar() {
+  if (Math.random() < 0.008) {
+    const startX = Math.random() * W * 0.7;
+    const startY = Math.random() * H * 0.3;
+    shootingStars.push({
+      x: startX, y: startY,
+      vx: Math.random() * 6 + 4,
+      vy: Math.random() * 3 + 2,
+      len: Math.random() * 120 + 60,
+      alpha: 1,
+      life: 1,
+    });
+  }
+}
+
+// 符号化宇宙元素：轨道圆、星座线
+const constellations = (() => {
+  const pts = [];
+  const lines = [];
+  const nodes = [
+    [0.15, 0.12], [0.22, 0.08], [0.30, 0.15], [0.25, 0.22],
+    [0.70, 0.10], [0.78, 0.06], [0.85, 0.13], [0.80, 0.20], [0.72, 0.18],
+    [0.10, 0.75], [0.18, 0.80], [0.12, 0.88],
+    [0.82, 0.78], [0.88, 0.72], [0.90, 0.82],
+  ];
+  const edgeGroups = [
+    [[0,1],[1,2],[2,3],[3,0]],
+    [[4,5],[5,6],[6,7],[7,8],[8,4]],
+    [[9,10],[10,11],[11,9]],
+    [[12,13],[13,14],[14,12]],
+  ];
+  nodes.forEach(([rx,ry]) => pts.push({ x: rx*1920, y: ry*1080 }));
+  edgeGroups.forEach(group => group.forEach(([a,b]) => lines.push([a,b])));
+  return { pts, lines };
+})();
+
+function drawFrame() {
+  ctx.clearRect(0, 0, W, H);
+
+  // 深空背景渐变
+  const bg = ctx.createRadialGradient(W*0.4, H*0.3, 0, W*0.5, H*0.5, Math.max(W,H)*0.8);
+  bg.addColorStop(0, '#1a0a30');
+  bg.addColorStop(0.4, '#0d0020');
+  bg.addColorStop(1, '#050010');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 星座线
+  const scaleX = W / 1920, scaleY = H / 1080;
+  ctx.strokeStyle = 'rgba(180, 120, 255, 0.15)';
+  ctx.lineWidth = 0.8;
+  constellations.lines.forEach(([a,b]) => {
+    const pa = constellations.pts[a];
+    const pb = constellations.pts[b];
+    ctx.beginPath();
+    ctx.moveTo(pa.x * scaleX, pa.y * scaleY);
+    ctx.lineTo(pb.x * scaleX, pb.y * scaleY);
+    ctx.stroke();
+  });
+
+  // 星座节点
+  constellations.pts.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x * scaleX, p.y * scaleY, 1.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(220, 180, 255, 0.6)';
+    ctx.fill();
+  });
+
+  // 星星
+  const now = Date.now() / 1000;
+  stars.forEach(s => {
+    s.twinkle += s.twinkleSpeed;
+    const alpha = s.alpha * (0.6 + 0.4 * Math.sin(s.twinkle));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = s.color.replace(')', `, ${alpha})`).replace('rgb', 'rgba').replace('#ffffff', `rgba(255,255,255,${alpha})`);
+    if (s.color.startsWith('hsl')) {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = s.color;
+    } else {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#ffffff';
+    }
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // 缓慢漂移
+    s.y -= s.speed * 0.1;
+    if (s.y < -2) s.y = H + 2;
+  });
+
+  // 流星
+  spawnShootingStar();
+  shootingStars = shootingStars.filter(ss => ss.life > 0);
+  shootingStars.forEach(ss => {
+    const grad = ctx.createLinearGradient(ss.x - ss.vx * (ss.len/8), ss.y - ss.vy * (ss.len/8), ss.x, ss.y);
+    grad.addColorStop(0, `rgba(220,200,255,0)`);
+    grad.addColorStop(1, `rgba(255,255,255,${ss.alpha * ss.life})`);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(ss.x - ss.vx * (ss.len / 10), ss.y - ss.vy * (ss.len / 10));
+    ctx.lineTo(ss.x, ss.y);
+    ctx.stroke();
+
+    ss.x += ss.vx;
+    ss.y += ss.vy;
+    ss.life -= 0.025;
+  });
+
+  requestAnimationFrame(drawFrame);
+}
+
+resize();
+initStars();
+drawFrame();
+window.addEventListener('resize', () => { resize(); initStars(); });
+</script>
+
+</body>
+</html>
